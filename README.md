@@ -1,69 +1,153 @@
-# Deep Research AI Agent (复现项目)
+# Deep Research AI Agent
 
-## 项目背景
+一个基于 Next.js 构建的深度研究助手。用户输入研究主题后，系统会自动生成澄清问题、规划搜索路径、检索外部资料、提取关键信息，并以流式方式输出研究活动和最终报告。
 
-本项目是对 [codebucks27/Deep-Research-AI-Agent](https://github.com/codebucks27/Deep-Research-AI-Agent) 的复现。
+## 项目亮点
 
-复现的核心思路是：
+- 多轮研究流程：从问题生成、搜索、提取、分析到报告生成形成完整闭环
+- 实时流式反馈：前端可实时看到研究活动、来源信息和报告内容更新
+- 结构化状态管理：使用 Zustand 管理问题、活动、来源、报告和流连接状态
+- 面向研究场景的 UI：支持问答输入、活动追踪、报告展示和调试视图
 
-1.  **AI 生成复现文档**：首先，我们利用 AI 的能力，分析原始项目并生成一套详细的中文复现步骤文档。这些文档保存在本项目的 `docs` 目录下，作为整个复现工作的蓝图和指南。
-2.  **AI 遵循文档复现**：随后，我们再次借助 AI，在一个新的工作目录中，让其严格遵循 `docs` 目录下的文档，一步一步地搭建和实现整个项目的功能。
+## 技术栈
 
-## 提示词记录
+### 前端
+
+- Next.js 15（App Router）
+- React 19
+- TypeScript
+- Tailwind CSS 4
+- shadcn/ui + Radix UI
+- Zustand
+
+### 后端与 AI
+
+- Next.js Route Handlers
+- OpenRouter API
+- Exa Search API
+- Zod 用于请求校验
+- SSE/ReadableStream 用于流式研究结果返回
+
+## API 集成说明
+
+### OpenRouter
+
+项目通过 OpenRouter 调用大模型完成不同研究阶段的任务：
+
+- 研究问题生成
+- 搜索查询规划
+- 信息提取
+- 研究分析
+- 最终报告生成
+
+当前默认使用的模型配置位于 `app/api/lib/models.ts`，例如：
+
+- `google/gemini-2.0-flash-001`
+- `google/gemini-2.0-flash-lite-001`
+
+### Exa Search
+
+项目通过 Exa 进行外部搜索与网页内容提取：
+
+- `search`：检索与主题相关的高质量结果
+- `extract`：抓取页面正文，供后续提取与分析使用
+
+相关实现位于 `app/api/lib/exa-search.ts`。
+
+## 核心目录结构
 
 ```text
-迅速熟悉整个项目
+app/
+  api/
+    deep-research/        # 深度研究主接口与流式响应
+    generate-questions/   # 初始研究问题生成接口
+  page.tsx                # 首页
+components/
+  core/                   # 业务组件
+  ui/                     # 通用 UI 组件（shadcn/ui）
+lib/
+  store/                  # Zustand 状态管理
+  types/                  # 类型定义
+  utils/                  # 工具函数与环境变量校验
+docs/                     # 项目实现说明与拆解文档
+public/                   # 静态资源
 ```
 
-```markdown
-我希望通过提示词让 LLM 一步一步复现整个项目，请帮我进行任务拆解，并撰写每一步复现项目的提示词。
+## 本地开发
 
-要求如下：
-
-- **文档位置**：将复现过程的文档写在 docs 目录 中（如果 docs 文件夹不存在，自行创建"docs"文件夹，然后在该文件夹中创建多个 md 文档来给出复现的详细步骤）
-- **不要给出代码**：请不要在复现文档中给出任何示例代码，无论是项目实现代码还是单元测试代码
-- **始终给出测试方式**：尽可能在各个任务中持续给出可靠的测试方法，从而确保项目有效推进并降低出错的可能性。
-  - 对于你拆解出的每一个细分任务，都应当考虑完成任务后应该如何正确测试任务完成的效果，
-  - 如果该任务可以进行单元测试的话，请考虑该如何具体进行该单元测试，把撰写单元测试来测试代码也作为任务规划的一部分，写入到文档中（注意，请不要给出单元测试的具体代码，仅仅在文档中给出“准备创建一个 xxx 文件，并在该文件中进行 xxx 的单元测试”即可）
-  - 如果该任务有别的合适的测试方法（例如可以用 postman 或 curl 命令测试 API 是否被正确实现），同样也应将该测试方式写入文档。
-- **语言**：请始终用中文给出复现文档
-```
-
-```text
-从下一个文档开始，请一次把所有文档创建好，
-不要在创建一个文档后就停止创建后面的文档
-```
-
-```text
-我准备实现一个DeepSearch AI Agent项目，项目的具体细节和详细的实现步骤都被我写在了 @docs 目录中，请读取docs目录中的文档，指导我一步一步完成整个项目。
-
-你不必一次便完成整个项目的开发，而应该严格按照文档一步一步进行开发，每次只执行文档中的一个具体步骤，在执行完成后请给出测试该步骤完成效果的建议，并等待我完成该步骤的效果测试。
-
-目前，我已经通过执行 `npx create-next-app@latest deep-research-ai-agent --typescript --tailwind --app --no-src-dir` 完成了项目的基础创建工作，因此，你不必再从头创建项目
-```
-
-## 快速开始
-
-首先，安装依赖：
+### 1. 安装依赖
 
 ```bash
 npm install
-# 或者
-yarn install
-# 或者
-pnpm install
 ```
 
-然后，请自行配置环境变量 `OPENAI_API_KEY` 和 `EXA_SEARCH_API_KEY`，并将其添加到 `.env` 文件中。
+### 2. 配置环境变量
 
-最后，运行开发服务器：
+在项目根目录创建 `.env.local`：
+
+```bash
+OPENROUTER_API_KEY=your_openrouter_api_key
+EXA_SEARCH_API_KEY=your_exa_api_key
+```
+
+项目启动时会在服务端检查这两个变量，相关逻辑位于 `lib/utils/env-validator.ts`。
+
+### 3. 启动开发环境
 
 ```bash
 npm run dev
-# 或者
-yarn dev
-# 或者
-pnpm dev
 ```
 
-在您的浏览器中打开 [http://localhost:3000](http://localhost:3000) 查看结果。
+默认访问：`http://localhost:3000`
+
+## 常用命令
+
+```bash
+npm run dev     # 启动本地开发环境
+npm run build   # 生产构建
+npm run start   # 启动生产构建产物
+npm run lint    # 代码检查
+```
+
+## 核心流程概览
+
+1. 用户输入研究主题
+2. 后端生成澄清问题或研究问题
+3. 系统规划搜索查询
+4. 调用 Exa 搜索并提取内容
+5. 调用模型提取和分析关键信息
+6. 以流式方式返回研究活动、来源和报告
+7. 前端实时更新研究进度与最终结果
+
+## 相关接口
+
+- `POST /api/generate-questions`
+  - 输入研究主题
+  - 返回建议的研究问题列表
+
+- `POST /api/deep-research`
+  - 输入主题与澄清问题
+  - 返回 SSE 风格的流式事件，包括：
+    - `activity`
+    - `source`
+    - `report`
+    - `complete`
+    - `error`
+
+## 文档补充
+
+如果你想按模块了解实现过程，可以查看 `docs/` 目录中的分步说明文档，包括：
+
+- 项目初始化
+- 前端结构与状态管理
+- 后端 API 设计
+- 研究引擎实现
+- 流式响应
+- 部署与性能优化
+
+## 适用场景
+
+- 行业/市场调研
+- 新技术快速调研
+- 趋势分析与资料汇总
+- 需要自动生成结构化研究报告的场景
