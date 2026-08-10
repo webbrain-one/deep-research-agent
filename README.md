@@ -1,3 +1,5 @@
+
+
 # Deep Research AI Agent
 
 一个基于 Next.js 构建的深度研究助手。用户输入研究主题后，系统会自动生成澄清问题、规划搜索路径、检索外部资料、提取关键信息，并以流式方式输出研究活动和最终报告。
@@ -40,7 +42,7 @@
 - 研究分析
 - 最终报告生成
 
-当前默认使用的模型配置位于 `app/api/lib/models.ts`，例如：
+当前默认使用的模型配置位于 `app/api/lib/constants.ts`，例如：
 
 - `google/gemini-2.0-flash-001`
 - `google/gemini-2.0-flash-lite-001`
